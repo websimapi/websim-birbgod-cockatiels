@@ -412,29 +412,6 @@
             adoptBtn.style.display = 'none';
 
             try {
-                // First, let the AI analyze the reference image to understand cockatiel features
-                const analysisMessage = {
-                    role: "user",
-                    content: [
-                        {
-                            type: "text",
-                            text: "Analyze this cockatiel image and describe the key physical characteristics, coloring, and features that make a cockatiel recognizable. Focus on the crest, cheek patches, body shape, and typical coloring patterns."
-                        },
-                        {
-                            type: "image_url",
-                            image_url: { url: "/a/d689fff1-9b5e-47f3-9d4d-eba0748a7bec" }
-                        }
-                    ]
-                };
-
-                conversationHistory.push(analysisMessage);
-                
-                const analysis = await websim.chat.completions.create({
-                    messages: conversationHistory.slice(-1)
-                });
-
-                conversationHistory.push(analysis);
-
                 // Get user inputs
                 const primaryColor = document.getElementById('primaryColor').value;
                 const cheekColor = document.getElementById('cheekColor').value;
@@ -442,7 +419,7 @@
                 const size = document.getElementById('size').value;
                 const style = document.getElementById('style').value;
 
-                // Generate the cockatiel image based on the analysis and user preferences
+                // Generate the cockatiel image based on user preferences
                 const prompt = `A ${style} style ${size} cockatiel bird with primary body color ${primaryColor}, bright orange-red cheek patches in color ${cheekColor}, and a prominent yellow crest in color ${crestColor}. The bird should have the characteristic cockatiel features: a distinctive pointed crest on its head, round orange/red cheek patches, a curved beak, and compact rounded body. The bird should be sitting upright in a cute pose, looking friendly and adorable. High quality, detailed, professional art style.`;
 
                 const result = await websim.imageGen({
@@ -759,4 +736,3 @@
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
-
