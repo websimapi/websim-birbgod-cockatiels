@@ -621,6 +621,30 @@
             }
         }
 
+        async function fetchWithCorsProxy(url) {
+            const proxies = [
+                `https://cors-anywhere.herokuapp.com/${url}`,
+                `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+                `https://thingproxy.freeboard.io/fetch/${url}`,
+                `https://corsproxy.io/?${encodeURIComponent(url)}`,
+                `https://yacdn.org/proxy/${url}`,
+                url // Try direct fetch as last resort
+            ];
+
+            for (const proxyUrl of proxies) {
+                try {
+                    const response = await fetch(proxyUrl);
+                    if (response.ok) {
+                        return response;
+                    }
+                } catch (error) {
+                    console.warn(`Failed to fetch with proxy: ${proxyUrl}`, error);
+                    continue;
+                }
+            }
+            throw new Error('All CORS proxies failed');
+        }
+
         async function exportPet(petId) {
             const pet = pets.find(p => p.id === petId);
             if (!pet) return;
@@ -631,8 +655,8 @@
                 // Add pet data as JSON
                 zip.file('pet_data.json', JSON.stringify(pet, null, 2));
                 
-                // Fetch and add the image
-                const response = await fetch(pet.image);
+                // Fetch and add the image using CORS proxy
+                const response = await fetchWithCorsProxy(pet.image);
                 const imageBlob = await response.blob();
                 zip.file('pet_image.png', imageBlob);
                 
