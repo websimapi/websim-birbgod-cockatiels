@@ -6,65 +6,110 @@
     <title>Digital Cockatiel Pets 🦜</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
         body {
-            font-family: 'Comic Sans MS', cursive;
-            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             padding: 20px;
+            overflow-x: hidden;
         }
 
         .container {
-            max-width: 1200px;
+            max-width: 1400px;
             margin: 0 auto;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .header {
             text-align: center;
             color: white;
-            margin-bottom: 30px;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
         }
 
         .header h1 {
-            font-size: 3em;
+            font-size: 3.5em;
             text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
         }
 
         .tabs {
             display: flex;
-            gap: 10px;
-            margin-bottom: 30px;
+            gap: 15px;
+            margin-bottom: 40px;
             justify-content: center;
+            flex-wrap: wrap;
         }
 
         .tab {
-            padding: 15px 30px;
-            background: rgba(255,255,255,0.9);
-            border: none;
-            border-radius: 25px;
+            padding: 18px 35px;
+            background: rgba(255,255,255,0.15);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 30px;
             cursor: pointer;
             font-size: 1.1em;
-            font-weight: bold;
-            transition: all 0.3s;
+            font-weight: 600;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            color: white;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .tab:hover::before {
+            left: 100%;
         }
 
         .tab.active {
-            background: #00b894;
-            color: white;
-            transform: translateY(-2px);
+            background: linear-gradient(45deg, #00b894, #00cec9);
+            border-color: #00b894;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 184, 148, 0.4);
         }
 
         .tab-content {
             display: none;
             background: rgba(255,255,255,0.95);
-            border-radius: 20px;
-            padding: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.2);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .tab-content.active {
@@ -74,205 +119,374 @@
         .creation-form {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 30px;
+            gap: 40px;
             align-items: start;
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
         }
 
         .form-group label {
             display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
+            margin-bottom: 10px;
+            font-weight: 600;
             color: #2d3436;
+            font-size: 1.1em;
         }
 
         .form-group input, .form-group select {
             width: 100%;
-            padding: 12px;
-            border: 2px solid #ddd;
-            border-radius: 10px;
-            font-size: 1em;
+            padding: 16px;
+            border: 2px solid #e0e6ed;
+            border-radius: 15px;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.9);
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #00b894;
+            box-shadow: 0 0 0 3px rgba(0, 184, 148, 0.1);
+            transform: translateY(-2px);
         }
 
         .color-input {
-            height: 50px !important;
+            height: 60px !important;
             border: none !important;
             cursor: pointer;
+            border-radius: 15px !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         }
 
         .generate-btn {
             background: linear-gradient(45deg, #00b894, #00cec9);
             color: white;
             border: none;
-            padding: 15px 30px;
-            border-radius: 25px;
-            font-size: 1.2em;
-            font-weight: bold;
+            padding: 18px 35px;
+            border-radius: 30px;
+            font-size: 1.3em;
+            font-weight: 600;
             cursor: pointer;
-            transition: transform 0.3s;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             width: 100%;
-            margin-top: 20px;
+            margin-top: 25px;
+            box-shadow: 0 8px 25px rgba(0, 184, 148, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .generate-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .generate-btn:hover::before {
+            left: 100%;
         }
 
         .generate-btn:hover {
-            transform: translateY(-2px);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(0, 184, 148, 0.4);
         }
 
         .pets-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
         }
 
         .pet-card {
-            background: white;
-            border-radius: 15px;
-            padding: 20px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            transition: transform 0.3s;
+            background: linear-gradient(145deg, #ffffff, #f0f0f0);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255,255,255,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pet-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #00b894, #00cec9, #74b9ff);
+            border-radius: 20px 20px 0 0;
         }
 
         .pet-card:hover {
-            transform: translateY(-5px);
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
         }
 
         .pet-image {
             width: 100%;
-            height: 200px;
+            height: 250px;
             object-fit: cover;
-            border-radius: 10px;
-            margin-bottom: 15px;
+            object-position: center;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .pet-card:hover .pet-image {
+            transform: scale(1.05);
         }
 
         .pet-name {
-            font-size: 1.3em;
-            font-weight: bold;
-            margin-bottom: 10px;
+            font-size: 1.4em;
+            font-weight: 700;
+            margin-bottom: 15px;
             color: #2d3436;
+            text-align: center;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
         .stat-bar {
-            margin-bottom: 10px;
+            margin-bottom: 15px;
+            background: rgba(255,255,255,0.8);
+            padding: 8px;
+            border-radius: 10px;
         }
 
         .stat-label {
-            font-size: 0.9em;
-            margin-bottom: 5px;
+            font-size: 1em;
+            margin-bottom: 8px;
             color: #636e72;
+            font-weight: 600;
         }
 
         .stat-fill {
-            height: 10px;
-            background: #ddd;
-            border-radius: 5px;
+            height: 12px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 6px;
             overflow: hidden;
+            position: relative;
         }
 
         .stat-value {
             height: 100%;
-            border-radius: 5px;
-            transition: width 0.3s;
+            border-radius: 6px;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
         }
 
-        .hunger .stat-value { background: #e17055; }
-        .happiness .stat-value { background: #fdcb6e; }
-        .health .stat-value { background: #00b894; }
-        .energy .stat-value { background: #74b9ff; }
+        .stat-value::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .hunger .stat-value { background: linear-gradient(45deg, #e17055, #fd79a8); }
+        .happiness .stat-value { background: linear-gradient(45deg, #fdcb6e, #f39c12); }
+        .health .stat-value { background: linear-gradient(45deg, #00b894, #26de81); }
+        .energy .stat-value { background: linear-gradient(45deg, #74b9ff, #0984e3); }
 
         .care-buttons {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 15px;
+            gap: 12px;
+            margin-top: 20px;
         }
 
         .care-btn {
-            padding: 10px;
+            padding: 12px;
             border: none;
-            border-radius: 8px;
+            border-radius: 12px;
             cursor: pointer;
-            font-weight: bold;
-            transition: transform 0.2s;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.95em;
         }
 
         .care-btn:hover {
-            transform: scale(1.05);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
         }
 
-        .feed-btn { background: #e17055; color: white; }
-        .play-btn { background: #fdcb6e; color: white; }
-        .heal-btn { background: #00b894; color: white; }
-        .rest-btn { background: #74b9ff; color: white; }
+        .feed-btn { background: linear-gradient(45deg, #e17055, #fd79a8); color: white; }
+        .play-btn { background: linear-gradient(45deg, #fdcb6e, #f39c12); color: white; }
+        .heal-btn { background: linear-gradient(45deg, #00b894, #26de81); color: white; }
+        .rest-btn { background: linear-gradient(45deg, #74b9ff, #0984e3); color: white; }
 
         .pet-actions {
             display: flex;
-            gap: 10px;
-            margin-top: 15px;
+            gap: 12px;
+            margin-top: 20px;
         }
 
         .export-btn, .delete-btn {
-            padding: 8px 15px;
+            padding: 10px 18px;
             border: none;
-            border-radius: 6px;
+            border-radius: 10px;
             cursor: pointer;
             font-size: 0.9em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            flex: 1;
         }
 
         .export-btn {
-            background: #6c5ce7;
+            background: linear-gradient(45deg, #6c5ce7, #a29bfe);
             color: white;
         }
 
         .delete-btn {
-            background: #d63031;
+            background: linear-gradient(45deg, #d63031, #e84393);
             color: white;
+        }
+
+        .export-btn:hover, .delete-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
         }
 
         .import-section {
             text-align: center;
-            padding: 40px;
-            border: 2px dashed #ddd;
-            border-radius: 15px;
-            margin-bottom: 30px;
+            padding: 50px;
+            border: 3px dashed #ddd;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+            transition: all 0.3s ease;
+        }
+
+        .import-section:hover {
+            border-color: #00b894;
+            background: linear-gradient(145deg, #e8f5e8, #d4edda);
         }
 
         .file-input {
-            margin-top: 15px;
+            margin-top: 20px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            background: white;
+            cursor: pointer;
         }
 
         .loading {
             text-align: center;
-            padding: 20px;
-            font-size: 1.2em;
+            padding: 30px;
+            font-size: 1.3em;
             color: #636e72;
+            font-weight: 600;
         }
 
         .preview-container {
             text-align: center;
+            background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+            border-radius: 20px;
+            padding: 30px;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .preview-container h3 {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #2d3436;
+            font-weight: 700;
         }
 
         .preview-image {
             max-width: 100%;
-            max-height: 300px;
-            border-radius: 15px;
-            margin-top: 15px;
+            width: 100%;
+            max-height: 350px;
+            height: auto;
+            border-radius: 20px;
+            margin: 15px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            object-fit: cover;
+            object-position: center;
+            transition: transform 0.3s ease;
+        }
+
+        .preview-image:hover {
+            transform: scale(1.05);
         }
 
         @media (max-width: 768px) {
             .creation-form {
                 grid-template-columns: 1fr;
+                gap: 30px;
             }
             
             .tabs {
                 flex-wrap: wrap;
+                gap: 10px;
             }
             
             .tab {
                 flex: 1;
                 min-width: 120px;
+                padding: 15px 20px;
+                font-size: 1em;
+            }
+
+            .pets-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2.5em;
+            }
+
+            .preview-container {
+                min-height: 300px;
+            }
+
+            .preview-image {
+                max-height: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+
+            .tab-content {
+                padding: 20px;
+            }
+
+            .creation-form {
+                gap: 20px;
+            }
+
+            .pet-card {
+                padding: 20px;
+            }
+
+            .pet-image {
+                height: 200px;
             }
         }
     </style>
