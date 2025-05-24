@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Cockatiel Pets 🦜</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive;
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+        .tab {
+            padding: 15px 30px;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: #00b894;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .tab-content {
+            display: none;
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .creation-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2d3436;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1em;
+        }
+
+        .color-input {
+            height: 50px !important;
+            border: none !important;
+            cursor: pointer;
+        }
+
+        .generate-btn {
+            background: linear-gradient(45deg, #00b894, #00cec9);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .pets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .pet-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .pet-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .pet-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .pet-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2d3436;
+        }
+
+        .stat-bar {
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            margin-bottom: 5px;
+            color: #636e72;
+        }
+
+        .stat-fill {
+            height: 10px;
+            background: #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .stat-value {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.3s;
+        }
+
+        .hunger .stat-value { background: #e17055; }
+        .happiness .stat-value { background: #fdcb6e; }
+        .health .stat-value { background: #00b894; }
+        .energy .stat-value { background: #74b9ff; }
+
+        .care-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .care-btn {
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .care-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .feed-btn { background: #e17055; color: white; }
+        .play-btn { background: #fdcb6e; color: white; }
+        .heal-btn { background: #00b894; color: white; }
+        .rest-btn { background: #74b9ff; color: white; }
+
+        .pet-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .export-btn, .delete-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        .export-btn {
+            background: #6c5ce7;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #d63031;
+            color: white;
+        }
+
+        .import-section {
+            text-align: center;
+            padding: 40px;
+            border: 2px dashed #ddd;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .file-input {
+            margin-top: 15px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            font-size: 1.2em;
+            color: #636e72;
+        }
+
+        .preview-container {
+            text-align: center;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 15px;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .creation-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1;
+                min-width: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🦜 Digital Cockatiel Pets 🦜</h1>
+            <p>Create and care for your very own virtual cockatiels!</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('adopt')">Adopt New Pet</button>
+            <button class="tab" onclick="switchTab('myPets')">My Pets</button>
+            <button class="tab" onclick="switchTab('import')">Import Pets</button>
+        </div>
+
+        <div id="adopt" class="tab-content active">
+            <div class="creation-form">
+                <div>
+                    <h2>Create Your Cockatiel</h2>
+                    
+                    <div class="form-group">
+                        <label for="petName">Pet Name:</label>
+                        <input type="text" id="petName" placeholder="Enter a cute name..." value="Sunny">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="primaryColor">Primary Color:</label>
+                        <input type="color" id="primaryColor" class="color-input" value="#F5F5DC">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cheekColor">Cheek Color:</label>
+                        <input type="color" id="cheekColor" class="color-input" value="#FF6B35">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="crestColor">Crest Color:</label>
+                        <input type="color" id="crestColor" class="color-input" value="#FFD700">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="size">Size:</label>
+                        <select id="size">
+                            <option value="small">Small & Cute</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="large">Large & Majestic</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="style">Art Style:</label>
+                        <select id="style">
+                            <option value="realistic">Realistic</option>
+                            <option value="cartoon" selected>Cartoon</option>
+                            <option value="kawaii">Kawaii/Cute</option>
+                            <option value="watercolor">Watercolor</option>
+                        </select>
+                    </div>
+
+                    <button class="generate-btn" onclick="generateCockatiel()">
+                        🎨 Generate My Cockatiel
+                    </button>
+                </div>
+
+                <div class="preview-container">
+                    <h3>Preview</h3>
+                    <div id="generationStatus" class="loading" style="display: none;">
+                        Creating your adorable cockatiel... 🎨
+                    </div>
+                    <img id="previewImage" class="preview-image" style="display: none;">
+                    <button id="adoptBtn" class="generate-btn" onclick="adoptPet()" style="display: none; margin-top: 15px;">
+                        💕 Adopt This Cutie!
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="myPets" class="tab-content">
+            <h2>My Beloved Cockatiels</h2>
+            <div id="petsContainer" class="pets-grid">
+                <!-- Pets will be dynamically added here -->
+            </div>
+        </div>
+
+        <div id="import" class="tab-content">
+            <div class="import-section">
+                <h2>Import Pets</h2>
+                <p>Upload a .zip file containing pet data to restore your cockatiels</p>
+                <input type="file" class="file-input" accept=".zip" onchange="importPets(event)">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let pets = JSON.parse(localStorage.getItem('cockatiels') || '[]');
+        let currentPreviewImage = null;
+        let conversationHistory = [];
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            updatePetsDisplay();
+            updatePetStats(); // Start the stat update cycle
+            setInterval(updatePetStats, 60000); // Update every minute
+        });
+
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+            
+            if (tabName === 'myPets') {
+                updatePetsDisplay();
+            }
+        }
+
+        async function generateCockatiel() {
+            const status = document.getElementById('generationStatus');
+            const preview = document.getElementById('previewImage');
+            const adoptBtn = document.getElementById('adoptBtn');
+            
+            status.style.display = 'block';
+            preview.style.display = 'none';
+            adoptBtn.style.display = 'none';
+
+            try {
+                // First, let the AI analyze the reference image to understand cockatiel features
+                const analysisMessage = {
+                    role: "user",
+                    content: [
+                        {
+                            type: "text",
+                            text: "Analyze this cockatiel image and describe the key physical characteristics, coloring, and features that make a cockatiel recognizable. Focus on the crest, cheek patches, body shape, and typical coloring patterns."
+                        },
+                        {
+                            type: "image_url",
+                            image_url: { url: "/a/d689fff1-9b5e-47f3-9d4d-eba0748a7bec" }
+                        }
+                    ]
+                };
+
+                conversationHistory.push(analysisMessage);
+                
+                const analysis = await websim.chat.completions.create({
+                    messages: conversationHistory.slice(-1)
+                });
+
+                conversationHistory.push(analysis);
+
+                // Get user inputs
+                const primaryColor = document.getElementById('primaryColor').value;
+                const cheekColor = document.getElementById('cheekColor').value;
+                const crestColor = document.getElementById('crestColor').value;
+                const size = document.getElementById('size').value;
+                const style = document.getElementById('style').value;
+
+                // Generate the cockatiel image based on the analysis and user preferences
+                const prompt = `A ${style} style ${size} cockatiel bird with primary body color ${primaryColor}, bright orange-red cheek patches in color ${cheekColor}, and a prominent yellow crest in color ${crestColor}. The bird should have the characteristic cockatiel features: a distinctive pointed crest on its head, round orange/red cheek patches, a curved beak, and compact rounded body. The bird should be sitting upright in a cute pose, looking friendly and adorable. High quality, detailed, professional art style.`;
+
+                const result = await websim.imageGen({
+                    prompt: prompt,
+                    aspect_ratio: "1:1"
+                });
+
+                currentPreviewImage = result.url;
+                preview.src = currentPreviewImage;
+                preview.style.display = 'block';
+                adoptBtn.style.display = 'block';
+                status.style.display = 'none';
+
+            } catch (error) {
+                console.error('Error generating cockatiel:', error);
+                status.textContent = 'Oops! Something went wrong. Please try again.';
+            }
+        }
+
+        function adoptPet() {
+            if (!currentPreviewImage) return;
+
+            const name = document.getElementById('petName').value || 'Unnamed Cockatiel';
+            const primaryColor = document.getElementById('primaryColor').value;
+            const cheekColor = document.getElementById('cheekColor').value;
+            const crestColor = document.getElementById('crestColor').value;
+            const size = document.getElementById('size').value;
+            const style = document.getElementById('style').value;
+
+            const newPet = {
+                id: Date.now(),
+                name: name,
+                image: currentPreviewImage,
+                colors: { primary: primaryColor, cheek: cheekColor, crest: crestColor },
+                size: size,
+                style: style,
+                stats: {
+                    hunger: 100,
+                    happiness: 100,
+                    health: 100,
+                    energy: 100
+                },
+                lastInteraction: Date.now(),
+                createdAt: Date.now()
+            };
+
+            pets.push(newPet);
+            savePets();
+            
+            // Reset form
+            document.getElementById('petName').value = '';
+            document.getElementById('previewImage').style.display = 'none';
+            document.getElementById('adoptBtn').style.display = 'none';
+            currentPreviewImage = null;
+
+            // Switch to My Pets tab
+            switchTab('myPets');
+            
+            alert(`🎉 Welcome ${name} to your family! Don't forget to care for your new friend!`);
+        }
+
+        function updatePetsDisplay() {
+            const container = document.getElementById('petsContainer');
+            container.innerHTML = '';
+
+            if (pets.length === 0) {
+                container.innerHTML = '<div class="loading">No pets yet! Go adopt your first cockatiel! 🦜</div>';
+                return;
+            }
+
+            pets.forEach(pet => {
+                const petCard = createPetCard(pet);
+                container.appendChild(petCard);
+            });
+        }
+
+        function createPetCard(pet) {
+            const card = document.createElement('div');
+            card.className = 'pet-card';
+            
+            card.innerHTML = `
+                <img src="${pet.image}" alt="${pet.name}" class="pet-image">
+                <div class="pet-name">${pet.name}</div>
+                
+                <div class="stat-bar hunger">
+                    <div class="stat-label">🍎 Hunger</div>
+                    <div class="stat-fill">
+                        <div class="stat-value" style="width: ${pet.stats.hunger}%"></div>
+                    </div>
+                </div>
+                
+                <div class="stat-bar happiness">
+                    <div class="stat-label">😊 Happiness</div>
+                    <div class="stat-fill">
+                        <div class="stat-value" style="width: ${pet.stats.happiness}%"></div>
+                    </div>
+                </div>
+                
+                <div class="stat-bar health">
+                    <div class="stat-label">❤️ Health</div>
+                    <div class="stat-fill">
+                        <div class="stat-value" style="width: ${pet.stats.health}%"></div>
+                    </div>
+                </div>
+                
+                <div class="stat-bar energy">
+                    <div class="stat-label">⚡ Energy</div>
+                    <div class="stat-fill">
+                        <div class="stat-value" style="width: ${pet.stats.energy}%"></div>
+                    </div>
+                </div>
+                
+                <div class="care-buttons">
+                    <button class="care-btn feed-btn" onclick="feedPet(${pet.id})">🍎 Feed</button>
+                    <button class="care-btn play-btn" onclick="playWithPet(${pet.id})">🎾 Play</button>
+                    <button class="care-btn heal-btn" onclick="healPet(${pet.id})">💊 Heal</button>
+                    <button class="care-btn rest-btn" onclick="restPet(${pet.id})">😴 Rest</button>
+                </div>
+                
+                <div class="pet-actions">
+                    <button class="export-btn" onclick="exportPet(${pet.id})">📦 Export</button>
+                    <button class="delete-btn" onclick="deletePet(${pet.id})">🗑️ Delete</button>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        function feedPet(petId) {
+            const pet = pets.find(p => p.id === petId);
+            if (pet) {
+                pet.stats.hunger = Math.min(100, pet.stats.hunger + 25);
+                pet.stats.happiness = Math.min(100, pet.stats.happiness + 5);
+                pet.lastInteraction = Date.now();
+                savePets();
+                updatePetsDisplay();
+                showMessage(`${pet.name} enjoyed the tasty seeds! 🍎`);
+            }
+        }
+
+        function playWithPet(petId) {
+            const pet = pets.find(p => p.id === petId);
+            if (pet) {
+                pet.stats.happiness = Math.min(100, pet.stats.happiness + 25);
+                pet.stats.energy = Math.max(0, pet.stats.energy - 10);
+                pet.lastInteraction = Date.now();
+                savePets();
+                updatePetsDisplay();
+                showMessage(`${pet.name} had so much fun playing! 🎾`);
+            }
+        }
+
+        function healPet(petId) {
+            const pet = pets.find(p => p.id === petId);
+            if (pet) {
+                pet.stats.health = Math.min(100, pet.stats.health + 30);
+                pet.stats.happiness = Math.min(100, pet.stats.happiness + 10);
+                pet.lastInteraction = Date.now();
+                savePets();
+                updatePetsDisplay();
+                showMessage(`${pet.name} feels much better now! 💊`);
+            }
+        }
+
+        function restPet(petId) {
+            const pet = pets.find(p => p.id === petId);
+            if (pet) {
+                pet.stats.energy = Math.min(100, pet.stats.energy + 30);
+                pet.stats.health = Math.min(100, pet.stats.health + 10);
+                pet.lastInteraction = Date.now();
+                savePets();
+                updatePetsDisplay();
+                showMessage(`${pet.name} had a refreshing nap! 😴`);
+            }
+        }
+
+        function updatePetStats() {
+            const now = Date.now();
+            let updated = false;
+
+            pets.forEach(pet => {
+                const hoursSinceLastInteraction = (now - pet.lastInteraction) / (1000 * 60 * 60);
+                
+                // Decay stats over time (roughly 1 point per hour)
+                const decay = Math.floor(hoursSinceLastInteraction);
+                
+                if (decay > 0) {
+                    pet.stats.hunger = Math.max(0, pet.stats.hunger - decay);
+                    pet.stats.happiness = Math.max(0, pet.stats.happiness - decay);
+                    pet.stats.health = Math.max(0, pet.stats.health - Math.floor(decay * 0.5));
+                    pet.stats.energy = Math.max(0, pet.stats.energy - Math.floor(decay * 0.8));
+                    updated = true;
+                }
+            });
+
+            if (updated) {
+                savePets();
+                updatePetsDisplay();
+            }
+        }
+
+        async function exportPet(petId) {
+            const pet = pets.find(p => p.id === petId);
+            if (!pet) return;
+
+            try {
+                const zip = new JSZip();
+                
+                // Add pet data as JSON
+                zip.file('pet_data.json', JSON.stringify(pet, null, 2));
+                
+                // Fetch and add the image
+                const response = await fetch(pet.image);
+                const imageBlob = await response.blob();
+                zip.file('pet_image.png', imageBlob);
+                
+                // Generate and download the zip
+                const content = await zip.generateAsync({type: 'blob'});
+                const url = URL.createObjectURL(content);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${pet.name.replace(/[^a-z0-9]/gi, '_')}_cockatiel.zip`;
+                a.click();
+                URL.revokeObjectURL(url);
+                
+                showMessage(`${pet.name} has been exported! 📦`);
+            } catch (error) {
+                console.error('Export error:', error);
+                alert('Error exporting pet. Please try again.');
+            }
+        }
+
+        async function importPets(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            try {
+                const zip = new JSZip();
+                const zipData = await zip.loadAsync(file);
+                
+                const petDataFile = zipData.file('pet_data.json');
+                const imageFile = zipData.file('pet_image.png');
+                
+                if (!petDataFile || !imageFile) {
+                    throw new Error('Invalid pet file format');
+                }
+                
+                const petDataText = await petDataFile.async('text');
+                const petData = JSON.parse(petDataText);
+                
+                const imageBlob = await imageFile.async('blob');
+                const imageUrl = URL.createObjectURL(imageBlob);
+                
+                // Update pet data with new image URL and ID
+                petData.id = Date.now();
+                petData.image = imageUrl;
+                petData.lastInteraction = Date.now();
+                
+                pets.push(petData);
+                savePets();
+                updatePetsDisplay();
+                
+                showMessage(`Welcome back, ${petData.name}! 🎉`);
+                
+                // Reset file input
+                event.target.value = '';
+                
+            } catch (error) {
+                console.error('Import error:', error);
+                alert('Error importing pet. Please check the file format.');
+            }
+        }
+
+        function deletePet(petId) {
+            const pet = pets.find(p => p.id === petId);
+            if (pet && confirm(`Are you sure you want to release ${pet.name} back to the wild? 😢`)) {
+                pets = pets.filter(p => p.id !== petId);
+                savePets();
+                updatePetsDisplay();
+                showMessage(`${pet.name} has been released and will be missed! 🦜💔`);
+            }
+        }
+
+        function savePets() {
+            localStorage.setItem('cockatiels', JSON.stringify(pets));
+        }
+
+        function showMessage(message) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #00b894;
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                z-index: 1000;
+                font-weight: bold;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                transform: translateX(400px);
+                transition: transform 0.3s;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => toast.style.transform = 'translateX(0)', 100);
+            setTimeout(() => {
+                toast.style.transform = 'translateX(400px)';
+                setTimeout(() => document.body.removeChild(toast), 300);
+            }, 3000);
+        }
+    </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
+
